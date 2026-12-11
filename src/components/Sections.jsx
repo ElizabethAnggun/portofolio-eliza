@@ -1,20 +1,48 @@
 import { useRef, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
 import * as Icons from 'lucide-react'
-import { ArrowUpRight, X, Sparkles } from 'lucide-react'
-import { Reveal, Stagger, fadeUp } from '../animations/animationVariants'
+import { ArrowUpRight, X } from 'lucide-react'
+import { Reveal, fallDown, fallStagger } from '../animations/animationVariants'
 import { profile, navTargets } from '../data/content'
 import { useLang } from '../i18n'
 
 export function Expertise(){
   const { t } = useLang()
-  return <section id="expertise" className="sec dark"><div className="wrap">
-    <Reveal><h2>{t.expertise.titlePre}<span className="o">{t.expertise.titleHl}</span></h2><p className="muted" style={{marginTop:10}}>{t.expertise.hint}</p></Reveal>
-    <motion.div className="cards" style={{marginTop:32}} tabIndex={0} aria-label="Expertise carousel">
-      {t.expertise.items.map(e=>{const I=Icons[e.icon];return <motion.article key={e.n} className="ex" variants={fadeUp} initial="hidden" whileInView="show" viewport={{once:true}}>
-        <span className="num">{e.n}</span><div className="ic"><I/></div><h3>{e.title}</h3><p className="muted" style={{marginTop:8}}>{e.desc}</p>
-        <div className="chips">{e.skills.map(s=><span className="chip" key={s}>{s}</span>)}</div></motion.article>})}
-    </motion.div></div></section>
+  const [sel,setSel]=useState(null)
+  const SelI = sel ? Icons[sel.icon] : null
+  return <section id="expertise" className="sec dark">
+    <div className="exdeco" aria-hidden="true">
+      <span className="fd1">✦</span><span className="fd2">✧</span><span className="fd3">★</span><span className="fd4">✿</span>
+      <span className="fd5">✦</span><span className="fd6">✧</span><span className="fd7">★</span><span className="fd8">✿</span>
+      <span className="fd9">✦</span><span className="fd10">✧</span><span className="fd11">★</span><span className="fd12">✿</span>
+      <span className="fd13">✦</span><span className="fd14">✧</span><span className="fd15">★</span><span className="fd16">✦</span>
+    </div>
+    <div className="wrap">
+    <motion.div variants={fallStagger} initial="hidden" whileInView="show" viewport={{once:false,amount:'some'}}>
+      <motion.h2 variants={fallDown}>{t.expertise.titlePre}<span className="o">{t.expertise.titleHl}</span></motion.h2>
+      <motion.p className="muted" style={{marginTop:10}} variants={fallDown}>{t.expertise.hint}</motion.p>
+      <motion.div className="exgrid" variants={fallDown}>
+        {t.expertise.items.map(e=>{const I=Icons[e.icon];return <article key={e.n} className="ex">
+          <div className="exth">
+            {e.thumb?<img src={e.thumb} alt={e.title} loading="lazy"/>:<div className="exph"><I size={46}/></div>}
+            <span className="num">{e.n}</span>
+          </div>
+          <div className="exbody">
+            <h3>{e.title}</h3><p className="muted">{e.desc}</p>
+            <button className="vd" onClick={()=>setSel(e)}><span>{t.expertise.viewDetails}</span> <ArrowUpRight size={18}/></button>
+          </div>
+        </article>})}
+      </motion.div>
+    </motion.div>
+    <AnimatePresence>{sel&&<motion.div className="modal" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setSel(null)} role="dialog" aria-modal="true" aria-label={sel.title}>
+      <motion.div className="mb" initial={{y:40,opacity:0}} animate={{y:0,opacity:1}} exit={{y:40,opacity:0}} onClick={e=>e.stopPropagation()}>
+        <button className="x" aria-label="Close" onClick={()=>setSel(null)}><X size={18}/></button>
+        <div className="exhero">{(sel.doc||sel.thumb)?<img src={sel.doc||sel.thumb} alt={'Documentation of '+sel.title} loading="lazy"/>:<div className="exph"><SelI size={54}/></div>}</div>
+        <h2 style={{margin:'18px 0 10px'}}>{sel.title}</h2>
+        <p className="muted">{sel.overview||sel.desc}</p>
+        <div className="chips" style={{marginTop:20}}>{sel.skills.map(s=><span className="chip" key={s}>{s}</span>)}</div>
+      </motion.div></motion.div>}</AnimatePresence>
+  </div></section>
 }
 export function Journey(){
   const { t } = useLang()
@@ -28,13 +56,37 @@ export function Journey(){
 }
 export function About(){
   const { t } = useLang()
-  return <section id="about" className="sec about">
-    <Reveal><img src={profile.photo} alt="Elizabeth Anggun" loading="lazy" width="620" height="990"/></Reveal>
-    <Reveal><h2>{t.about.titlePre}<span className="o">{t.about.titleHl}</span></h2>
-      <p className="muted" style={{marginTop:14}}>{t.about.desc}</p>
-      <div className="traits">{t.about.traits.map(tr=><div key={tr}><Sparkles size={16} color="#5798d7"/>{tr}</div>)}</div>
-      <a className="btn" href="#contact">{t.about.cta} <ArrowUpRight size={18}/></a></Reveal>
-  </section>
+  return <section id="about" className="sec about"><div className="wrap">
+    <div className="abtop">
+      <Reveal className="abframe">
+        <div className="abcheck">
+          <div className="abinner">
+            <img src={profile.photoAbout} alt={profile.name} loading="lazy" width="1080" height="1350"/>
+          </div>
+        </div>
+        <span className="abdeco cat1" aria-hidden="true">🐱</span>
+        <span className="abdeco star1" aria-hidden="true">⭐</span>
+        <span className="abdeco star2" aria-hidden="true">✨</span>
+        <span className="abdeco cat2" aria-hidden="true">🐈</span>
+        <span className="abdeco bunny" aria-hidden="true">🐰</span>
+      </Reveal>
+      <div className="abcol">
+        <Reveal>
+          <h3 className="absub">{t.about.label}</h3>
+          <h2 className="abname">{profile.name}</h2>
+          <p className="abintro"><b>{t.about.hi}</b> {t.about.desc}</p>
+        </Reveal>
+        <Reveal>
+          <h3 className="absub">{t.about.education}</h3>
+          <div className="abinfo">{t.about.info.map((x,i)=><span key={x} className={i===0?'lead':''}>{x}</span>)}</div>
+        </Reveal>
+        <Reveal>
+          <h3 className="absub">{t.about.skills}</h3>
+          <div className="abskills">{t.about.topSkills.map(s=><span key={s}>{s}</span>)}</div>
+        </Reveal>
+      </div>
+    </div>
+  </div></section>
 }
 export function Portfolio(){
   const { t } = useLang()
@@ -60,38 +112,19 @@ export function Portfolio(){
       </motion.div></motion.div>}</AnimatePresence>
   </section>
 }
-export function Achievements(){
-  const { t } = useLang()
-  return <section className="sec dark"><div className="wrap">
-    <Reveal><h2 style={{textAlign:'center'}}>{t.achievements.titlePre}<span className="o">{t.achievements.titleHl}</span></h2></Reveal>
-    <Stagger className="ach">{t.achievements.items.map(a=><motion.div className="ac" variants={fadeUp} key={a.title}><Icons.Flag color="#5798d7"/><h3 style={{margin:'12px 0 6px'}}>{a.title}</h3><p className="muted">{a.text}</p></motion.div>)}</Stagger>
-  </div></section>
-}
 export function Contact(){
   const { t } = useLang()
-  const [f,setF]=useState({name:'',email:'',subject:'',message:''}),[err,setErr]=useState({}),[ok,setOk]=useState(false)
-  const submit=e=>{e.preventDefault();const x={}
-    if(!f.name.trim())x.name=t.contact.err.name
-    if(!/^\S+@\S+\.\S+$/.test(f.email))x.email=t.contact.err.email
-    if(!f.subject.trim())x.subject=t.contact.err.subject
-    if(f.message.trim().length<10)x.message=t.contact.err.message
-    setErr(x);setOk(!Object.keys(x).length)}
-  const field=(k,label,T='input')=>{const C=T;return <div><label htmlFor={k}>{label}</label><C id={k} rows={5} value={f[k]} aria-invalid={!!err[k]} onChange={e=>setF({...f,[k]:e.target.value})}/>{err[k]&&<span className="err">{err[k]}</span>}</div>}
-  const mail=`mailto:${profile.email}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(f.message+'\n\n— '+f.name+' ('+f.email+')')}`
+  const social = l => (profile.socials.find(s => s.label === l) || {}).href || '#'
+  const links = [
+    { label:'Gmail', href:'mailto:'+profile.email, Icon:Icons.Mail },
+    { label:'GitHub', href:social('GitHub'), Icon:Icons.Github },
+    { label:'LinkedIn', href:social('LinkedIn'), Icon:Icons.Linkedin },
+    { label:'Instagram', href:social('Instagram'), Icon:Icons.Instagram },
+  ]
   return <section id="contact" className="sec cta"><div className="wrap">
     <Reveal><h2>{t.contact.titlePre}<br/><span className="o">{t.contact.titleHl}</span></h2><p className="muted" style={{maxWidth:560,margin:'14px auto 0'}}>{t.contact.desc}</p></Reveal>
-    <form onSubmit={submit} noValidate><div className="two">{field('name',t.contact.labels.name)}{field('email',t.contact.labels.email)}</div>{field('subject',t.contact.labels.subject)}{field('message',t.contact.labels.message,'textarea')}
-      <button className="btn" type="submit" style={{justifySelf:'start'}}>{t.contact.send} <ArrowUpRight size={18}/></button>
-      {ok&&<div className="fb" role="status">{t.contact.fbPre}<b>{t.contact.fbNot}</b>{t.contact.fbMid}<a className="o" href={mail}><b>{t.contact.fbLink}</b></a>{t.contact.fbPost}</div>}</form>
-    <div className="links"><a href={'mailto:'+profile.email}>{profile.email}</a>{profile.socials.map(s=><a key={s.label} href={s.href}>{s.label}</a>)}</div>
-  </div></section>
-}
-export function Blog(){
-  const { t } = useLang()
-  return <section className="sec" style={{background:'var(--off)'}}><div className="wrap">
-    <Reveal><h2>{t.blog.titlePre}<span className="o">{t.blog.titleHl}</span></h2><div className="chips">{t.blog.cats.map(c=><span key={c} className="tag">{c}</span>)}</div></Reveal>
-    {t.blog.posts.length?<div className="grid" style={{marginTop:28}}>{t.blog.posts.map(p=><a key={p.title} href={p.href} className="pc"><div className="pb"><span className="tag">{p.cat}</span><h3>{p.title}</h3><p>{p.excerpt}</p></div></a>)}</div>
-    :<div className="empty">{t.blog.emptyPre}<code>src/data/content.js</code> → <code>posts</code>.</div>}
+    <Reveal><a className="ctabtn" href={social('LinkedIn')} target="_blank" rel="noreferrer"><Icons.ArrowRight size={18}/>{t.contact.getInTouch}</a></Reveal>
+    <Reveal><div className="csocials">{links.map(({label,href,Icon})=><a key={label} href={href} aria-label={label} title={label} {...(href.startsWith('http')?{target:'_blank',rel:'noreferrer'}:{})}><Icon size={19}/></a>)}</div></Reveal>
   </div></section>
 }
 export function Footer(){

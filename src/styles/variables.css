@@ -1,4 +1,5 @@
 :root{--bg:#fff;--off:#e6f1fa;--ink:#1e3a52;--muted:#5c7a90;--accent:#5798d7;--accent-2:#b9c255;--accent-soft:#e6f1fa;--dark:#e6f1fa;--card:#fff;
 --radius:28px;--radius-sm:16px;--shadow:0 10px 40px rgba(47,105,160,.12);
 --font:'Plus Jakarta Sans','Manrope',Inter,system-ui,sans-serif;
+--font-alt:'Inter','Plus Jakarta Sans',system-ui,sans-serif;
 --h1:clamp(2.2rem,6vw,4.6rem);--h2:clamp(1.7rem,3.6vw,2.8rem);--pad:clamp(20px,5vw,72px);--sec:clamp(56px,9vw,110px)}

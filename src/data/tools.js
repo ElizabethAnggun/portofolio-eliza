@@ -17,6 +17,5 @@ export const tools=[
   {name:'MySQL',src:`${CDN}/mysql/mysql-original.svg`,x:'91%',y:'38%',rot:11},
   {name:'PHP',src:`${CDN}/php/php-original.svg`,x:'76%',y:'56%',rot:-7},
   {name:'Figma',src:`${CDN}/figma/figma-original.svg`,x:'87%',y:'72%',rot:6},
-  {name:'Kali Linux',src:`${SI}/kalilinux`,x:'81%',y:'88%',rot:-11},
   {name:'Wireshark',src:`${SI}/wireshark`,x:'68%',y:'45%',rot:-9},
 ]

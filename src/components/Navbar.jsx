@@ -12,17 +12,20 @@ function LangToggle(){
   </div>
 }
 
-export default function Navbar(){
+export default function Navbar({ page }){
   const { t } = useLang()
   const [open,setOpen]=useState(false),[active,setActive]=useState('home')
   useEffect(()=>{
+    if(page!=='landing') return
     const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&setActive(e.target.id)),{rootMargin:'-45% 0px -50% 0px'})
     navTargets.forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)})
     return()=>io.disconnect()
-  },[])
+  },[page])
+  const href = id => id==='portfolio' ? '#/portfolio' : '#'+id
+  const current = page==='portfolio' ? 'portfolio' : active
   return <header className="nav">
     <a href="#home" className="logo" aria-label="Home">Portofolio</a>
-    <ul className={open?'open':''}>{t.nav.map((label,i)=>{const id=navTargets[i];return <li key={id}><a className={'l '+(active===id?'on':'')} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a></li>})}</ul>
+    <ul className={open?'open':''}>{t.nav.map((label,i)=>{const id=navTargets[i];return <li key={id}><a className={'l '+(current===id?'on':'')} href={href(id)} onClick={()=>setOpen(false)}>{label}</a></li>})}</ul>
     <div className="nav-end">
       <LangToggle/>
       <button className="burger" aria-label="Toggle menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
